@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MUHAMMAD RONI AKONDO | Advanced ASCII Generator</title>
+<style>
+  :root{
+    --bg1:#0f1724; --bg2:#061226; --card:#071428;
+    --accent:#00d4ff; --muted:#9aa9b4; --panel:#0b1220;
+    --white:#e6f7ff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,var(--bg1),var(--bg2)); color:var(--white);
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  }
+  header{padding:18px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  header h1{margin:0; font-size:18px; color:var(--accent)}
+  header small{color:var(--muted); display:block; font-size:12px}
+  main{max-width:1200px; margin:10px auto; padding:12px;}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06)); border-radius:12px; padding:14px; box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+  .columns{display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap}
+  .left, .right{flex:1 1 420px; min-width:280px}
+  label{display:block; font-weight:600; color:var(--white); margin-bottom:6px}
+  textarea{width:100%; min-height:120px; resize:vertical; padding:12px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:#04060a; color:var(--white); font-family:monospace; font-size:15px}
+  .controls{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+  select, input[type="text"], input[type="number"], input[type="color"], .btn{
+    padding:8px 10px; border-radius:8px; border:0; font-size:14px;
+  }
+  select, input[type="text"], input[type="number"]{background:rgba(255,255,255,0.02); color:var(--white)}
+  .btn{cursor:pointer; background:var(--accent); color:#00121a; font-weight:700; box-shadow:0 6px 18px rgba(0,0,0,0.4)}
+  .btn.ghost{background:transparent; color:var(--accent); border:1px solid rgba(255,255,255,0.06)}
+  .preview{background:#000; color:#dff6ff; font-family:monospace; white-space:pre; padding:14px; border-radius:8px; min-height:240px; overflow:auto; border:1px solid rgba(255,255,255,0.03)}
+  .small{font-size:13px; color:var(--muted)}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin-top:10px}
+  .file-input{display:inline-block; padding:8px 12px; border-radius:8px; background:rgba(255,255,255,0.02); cursor:pointer; color:var(--white)}
+  footer{max-width:1200px; margin:12px auto; color:var(--muted); text-align:center; font-size:13px}
+  .topbar{display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+  @media(max-width:880px){ .columns{flex-direction:column} .left,.right{min-width:unset} }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>MUHAMMAD RONI AKONDO — ASCII Generator</h1>
+    <small>FIGlet powered — live preview · upload .flf · save PNG · copy · download</small>
+  </div>
+  <div class="small">Tip: Press <strong>Ctrl/⌘ + Enter</strong> to generate</div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="topbar" style="margin-bottom:10px">
+      <div class="small">Built-in fonts + custom .flf upload</div>
+      <div style="display:flex;gap:8px">
+        <button id="testAllBtn" class="btn ghost">Test All Fonts</button>
+        <button id="clearHistoryBtn" class="btn ghost">Clear History</button>
+      </div>
+    </div>
+
+    <div class="columns">
+      <!-- LEFT: controls -->
+      <div class="left">
+        <label for="inputText">Input Text</label>
+        <textarea id="inputText" placeholder="Type something — multiline supported">MUHAMMAD RONI AKONDO</textarea>
+
+        <div style="margin-top:10px; display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap">
+          <div style="flex:1 1 320px">
+            <label for="fontSearch">Font Search / Select</label>
+            <input id="fontSearch" type="text" placeholder="Search fonts (e.g. Slant, Graffiti)" />
+            <select id="fontSelect" size="6" style="margin-top:8px; width:100%;"></select>
+          </div>
+
+          <div style="width:180px;">
+            <label>Upload .flf (custom font)</label>
+            <label class="file-input">
+              <input id="uploadFont" type="file" accept=".flf" style="display:none">
+              Upload .flf
+            </label>
+            <div class="small" id="uploadNote" style="margin-top:8px">Upload and press Generate</div>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:12px">
+          <div>
+            <label>Foreground</label><input id="fgColor" type="color" value="#dff6ff">
+          </div>
+          <div>
+            <label>Background</label><input id="bgColor" type="color" value="#000000">
+          </div>
+          <div>
+            <label>Font size (for PNG)</label><input id="fontSize" type="number" min="8" max="60" value="14">
+          </div>
+          <div>
+            <label>Line height (mult)</label><input id="lineHeight" type="number" min="1" max="2" step="0.05" value="1.18">
+          </div>
+          <div>
+            <label>Padding (px)</label><input id="padding" type="number" min="0" max="200" value="20">
+          </div>
+          <div>
+            <label>Scale (export)</label><input id="scale" type="number" min="1" max="5" step="0.5" value="1">
+          </div>
+        </div>
+
+        <div class="controls" style="margin-top:12px">
+          <button id="genBtn" class="btn">Generate</button>
+          <button id="copyBtn" class="btn ghost">Copy</button>
+          <button id="downloadTxtBtn" class="btn ghost">Download .txt</button>
+          <button id="saveImageBtn" class="btn">Save PNG</button>
+          <button id="shareBtn" class="btn ghost">Share</button>
+          <button id="presetBtn" class="btn ghost">Preset</button>
+        </div>
+
+        <div style="margin-top:10px">
+          <div class="small" id="status">Ready</div>
+          <div style="margin-top:6px">
+            <strong class="small">History (session):</strong>
+            <div id="history" class="small" style="margin-top:6px; max-height:120px; overflow:auto; background:rgba(255,255,255,0.01); padding:8px; border-radius:6px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: preview -->
+      <div class="right">
+        <label>Preview</label>
+        <div id="preview" class="preview">Press Generate to render ASCII art here...</div>
+        <div style="display:flex; justify-content:space-between; margin-top:8px; align-items:center">
+          <div class="small">Rendered with <span id="currentFont">—</span></div>
+          <div class="small">Fonts loaded from CDN; upload .flf to add your own</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>© <span id="year"></span> MUHAMMAD RONI AKONDO — Built with figlet.js</footer>
+
+<!-- figlet library -->
+<script src="https://unpkg.com/figlet@1.5.2/lib/figlet.js"></script>
+
+<script>
+/* ------------------ CONFIG ------------------ */
+const FONT_CDN_BASES = [
+  'https://unpkg.com/figlet@1.5.2/fonts/',
+  'https://cdn.jsdelivr.net/npm/figlet@1.5.2/fonts/'
+];
+
+/* A good set of FIGlet font names (can add more) */
+const BUILTIN_FONTS = [
+  "Standard","Slant","Big","Banner","Block","3-D","Doh","Doom","Isometric1","Larry3D",
+  "Lean","Small","Sub-Zero","Graffiti","Ghost","Cola","Ivrit","Epic","Cybersmall","Univers",
+  "Ogre","Puffy","Rounded","Starwars","ANSI Shadow","Caligraphy" // some names may not exist on CDN but searchable
+];
+
+let workingCdn = FONT_CDN_BASES[0];
+
+/* ------------------ ELEMENTS ------------------ */
+const inputText = document.getElementById('inputText');
+const fontSelect = document.getElementById('fontSelect');
+const fontSearch = document.getElementById('fontSearch');
+const uploadFont = document.getElementById('uploadFont');
+const genBtn = document.getElementById('genBtn');
+const copyBtn = document.getElementById('copyBtn');
+const downloadTxtBtn = document.getElementById('downloadTxtBtn');
+const saveImageBtn = document.getElementById('saveImageBtn');
+const shareBtn = document.getElementById('shareBtn');
+const presetBtn = document.getElementById('presetBtn');
+const testAllBtn = document.getElementById('testAllBtn');
+const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+const preview = document.getElementById('preview');
+const status = document.getElementById('status');
+const currentFontSpan = document.getElementById('currentFont');
+const historyDiv = document.getElementById('history');
+const uploadNote = document.getElementById('uploadNote');
+
+const fgColor = document.getElementById('fgColor');
+const bgColor = document.getElementById('bgColor');
+const fontSizeInp = document.getElementById('fontSize');
+const lineHeightInp = document.getElementById('lineHeight');
+const paddingInp = document.getElementById('padding');
+const scaleInp = document.getElementById('scale');
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ------------------ UTIL ------------------ */
+function populateFontList(filter=''){
+  fontSelect.innerHTML = '';
+  const f = filter.trim().toLowerCase();
+  const fonts = BUILTIN_FONTS.filter(name => name.toLowerCase().includes(f));
+  // ensure unique
+  const uniq = Array.from(new Set(fonts));
+  uniq.forEach(name=>{
+    const opt = document.createElement('option');
+    opt.value = name; opt.textContent = name;
+    fontSelect.appendChild(opt);
+  });
+  if(uniq.length===0){
+    const opt = document.createElement('option');
+    opt.textContent = 'No fonts match';
+    opt.disabled = true; fontSelect.appendChild(opt);
+  }
+}
+populateFontList();
+
+/* ------------------ FONT LOADING ------------------ */
+async function fetchFontFromCdn(name){
+  let lastErr = null;
+  for(const base of FONT_CDN_BASES){
+    const url = base + encodeURIComponent(name) + '.flf';
+    try{
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      return {text, base, url};
+    }catch(e){
+      lastErr = e;
+      console.warn('Font load failed from', url, e);
+    }
+  }
+  throw lastErr || new Error('Font not found: ' + name);
+}
+
+async function loadFigFont(name){
+  try{
+    const {text, base, url} = await fetchFontFromCdn(name);
+    figlet.parseFont(name, text);
+    workingCdn = base;
+    return true;
+  }catch(e){
+    console.warn('loadFigFont error', e);
+    throw e;
+  }
+}
+
+/* ------------------ RENDER ------------------ */
+async function generate(){
+  const txt = inputText.value || 'MUHAMMAD RONI AKONDO';
+  const font = fontSelect.value || 'Standard';
+  preview.textContent = 'Loading font and rendering...';
+  status.textContent = 'Loading ' + font + ' ...';
+  try{
+    // try load font (will parse into figlet)
+    await loadFigFont(font);
+    return new Promise((resolve)=>{
+      figlet.text(txt, {font: font}, function(err, result){
+        if(err){ preview.textContent = 'Render error: ' + err.message; status.textContent='Error'; resolve(false); return; }
+        preview.textContent = result;
+        currentFontSpan.textContent = font;
+        status.textContent = 'Rendered with ' + font;
+        addToHistory(font, txt);
+        resolve(true);
+      });
+    });
+  }catch(err){
+    preview.textContent = 'Font load failed: ' + (err.message || err);
+    status.textContent = 'Font load failed — try another font / upload .flf';
+    currentFontSpan.textContent = '—';
+    return false;
+  }
+}
+
+/* ------------------ HISTORY ------------------ */
+function addToHistory(font, text){
+  const item = document.createElement('div');
+  item.className = 'small';
+  const short = (text.length>80)? text.slice(0,77)+'...': text;
+  const t = document.createElement('div');
+  t.innerHTML = `<strong>${font}</strong> — ${escapeHtml(short)}`;
+  t.style.cursor='pointer';
+  t.title = 'Click to load';
+  t.onclick = ()=>{ inputText.value = text; fontSelect.value = font; generate(); };
+  historyDiv.prepend(t);
+}
+function clearHistory(){
+  historyDiv.innerHTML = '';
+}
+
+/* ------------------ HELPERS ------------------ */
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ------------------ EVENTS ------------------ */
+genBtn.addEventListener('click', generate);
+inputText.addEventListener('keydown', (e)=>{ if((e.ctrlKey||e.metaKey) && e.key==='Enter') generate(); });
+fontSearch.addEventListener('input', ()=> populateFontList(fontSearch.value));
+fontSelect.addEventListener('dblclick', ()=> generate());
+
+copyBtn.addEventListener('click', async ()=>{
+  try{ await navigator.clipboard.writeText(preview.textContent); status.textContent='Copied to clipboard'; }catch(e){ alert('Copy failed: '+e); }
+});
+
+downloadTxtBtn.addEventListener('click', ()=>{
+  const blob = new Blob([preview.textContent], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ascii_art.txt';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+});
+
+saveImageBtn.addEventListener('click', ()=>{
+  const text = preview.textContent;
+  if(!text || !text.trim()){ alert('Nothing to save. Generate first.'); return; }
+
+  const lines = text.split('\n');
+  const fontSize = parseInt(fontSizeInp.value,10) || 14;
+  const lineHeight = parseFloat(lineHeightInp.value) || 1.18;
+  const padding = parseInt(paddingInp.value,10) || 20;
+  const scale = parseFloat(scaleInp.value) || 1;
+  const fg = fgColor.value || '#dff6ff';
+  const bg = bgColor.value || '#000000';
+
+  // approximate size
+  const maxChars = lines.reduce((m,l)=> Math.max(m, l.length), 0);
+  const charWidth = fontSize * 0.62;
+  const width = Math.ceil((maxChars * charWidth + padding*2) * scale);
+  const height = Math.ceil((lines.length * fontSize * lineHeight + padding*2) * scale);
+
+  if(width > 16384 || height > 16384){ alert('Image too large. Lower scale/padding/font-size.'); return; }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  // background
+  ctx.fillStyle = bg; ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // text
+  ctx.fillStyle = fg;
+  const drawFontSize = Math.round(fontSize * scale);
+  ctx.font = `${drawFontSize}px "Courier New", monospace`;
+  ctx.textBaseline = 'top';
+  let y = Math.round(padding * scale);
+  for(const line of lines){
+    ctx.fillText(line, Math.round(padding * scale), y);
+    y += Math.round(drawFontSize * lineHeight);
+  }
+
+  canvas.toBlob((blob)=>{
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob); link.download = 'ascii_art.png';
+    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(link.href);
+  }, 'image/png');
+});
+
+shareBtn.addEventListener('click', async ()=>{
+  const text = preview.textContent;
+  if(!text || !text.trim()){ alert('Nothing to share. Generate first.'); return; }
+  if(navigator.share){
+    try{ await navigator.share({title:'ASCII Art', text}); }catch(e){ console.warn(e); alert('Share failed or cancelled'); }
+  }else{
+    try{ await navigator.clipboard.writeText(text); alert('Share not supported — ASCII copied to clipboard'); }catch(e){ alert('Share not supported'); }
+  }
+});
+
+presetBtn.addEventListener('click', ()=>{
+  const presets = [
+    {t:'MUHAMMAD RONI\nAKONDO',f:'Big'},
+    {t:'JARVIS',f:'Slant'},
+    {t:'WELCOME',f:'Banner'},
+    {t:'HELLO WORLD',f:'Standard'}
+  ];
+  const p = presets[Math.floor(Math.random()*presets.length)];
+  inputText.value = p.t; fontSelect.value = p.f; generate();
+});
+
+testAllBtn.addEventListener('click', async ()=>{
+  testAllBtn.disabled = true; status.textContent = 'Testing all fonts...';
+  const original = fontSelect.value;
+  const txt = inputText.value || 'MUHAMMAD RONI AKONDO';
+  for(const fname of Array.from(BUILTIN_FONTS)){
+    fontSelect.value = fname;
+    try{
+      await loadFigFont(fname);
+      // render and wait
+      await new Promise((res)=> figlet.text(txt, {font: fname}, (err, result)=>{
+        preview.textContent = err ? ('Error: '+err) : result;
+        currentFontSpan.textContent = fname;
+        setTimeout(res, 700);
+      }));
+    }catch(e){
+      preview.textContent = 'Load failed for ' + fname + ' — ' + (e.message||e);
+      await new Promise(r=> setTimeout(r,500));
+    }
+  }
+  fontSelect.value = original;
+  status.textContent = 'Test finished'; testAllBtn.disabled = false;
+});
+
+clearHistoryBtn.addEventListener('click', ()=>{ clearHistory(); status.textContent='History cleared'; });
+
+/* ------------------ UPLOAD .flf ------------------ */
+document.querySelector('.file-input').addEventListener('click', ()=> uploadFont.click());
+uploadFont.addEventListener('change', async (ev)=>{
+  const f = ev.target.files[0];
+  if(!f) return;
+  if(!f.name.toLowerCase().endsWith('.flf')) { alert('Please upload a .flf FIGlet font file.'); return; }
+  const txt = await f.text();
+  // choose a name from filename
+  let nameGuess = f.name.replace(/\.flf$/i, '').replace(/\s+/g,'_');
+  try{
+    figlet.parseFont(nameGuess, txt);
+    if(!BUILTIN_FONTS.includes(nameGuess)) BUILTIN_FONTS.unshift(nameGuess);
+    populateFontList(fontSearch.value);
+    fontSelect.value = nameGuess;
+    uploadNote.textContent = 'Uploaded: ' + nameGuess + ' (press Generate)';
+    status.textContent = 'Custom font registered: ' + nameGuess;
+    alert('Font uploaded as "'+nameGuess+'". Now press Generate.');
+  }catch(e){
+    console.error('parseFont failed', e);
+    alert('Font parse failed: ' + (e.message||e));
+  }
+});
+
+/* ------------------ INIT: preload some fonts ------------------ */
+(async ()=>{
+  populateFontList();
+  // preload a few fonts (best-effort)
+  const preload = ['Standard','Slant','Big','Graffiti','Ghost','Banner'];
+  for(const f of preload){
+    try{ await loadFigFont(f); console.log('Preloaded', f); }catch(e){ console.warn('Preload fail', f); }
+  }
+  // select Standard if present
+  if(BUILTIN_FONTS.includes('Standard')) fontSelect.value='Standard';
+  // render initial
+  await generate();
+})();
+
+/* ------------------ small safeguard: add missing functions/vars --------------- */
+/* Some font names in BUILTIN_FONTS may not exist on CDN; loadFigFont will handle errors. */
+
+/* ------------------ end ------------------ */
+</script>
+</body>
+</html>
